@@ -1,19 +1,24 @@
-# backend/Dockerfile
-
+# Use official full Python image instead of Alpine for easier compatibility
 FROM python:3.10.8
 
-RUN mkdir -p app/backend
-
-COPY FastAPI_Backend/requirements.txt app/backend/requirements.txt
-COPY Data app/Data
-
-COPY FastAPI_Backend app/backend
-
+# Set working directory
 WORKDIR /app/backend
 
-RUN pip install --upgrade pip
+# Copy requirements early to leverage cache
+COPY FastAPI_Backend/requirements.txt ./requirements.txt
+
+# Upgrade pip and install essential Python packaging tools
+RUN pip install --upgrade pip setuptools wheel
+
+# Install project dependencies
 RUN pip install -r requirements.txt
 
+# Copy backend application code and dataset
+COPY FastAPI_Backend ./
+COPY Data /app/Data
+
+# Expose port
 EXPOSE 8080
 
-CMD ["uvicorn","main:app","--host","0.0.0.0","--port","8080","--reload"]
+# Start the FastAPI app with auto-reload
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080", "--reload"]
